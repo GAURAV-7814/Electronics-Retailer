@@ -1,0 +1,14 @@
+[
+  {
+    "name": "bronze-data",
+    "path": "/Files",
+    "target": {
+      "type": "AzureBlobStorage",
+      "azureBlobStorage": {
+        "connectionId": "bd958e91-dcb6-4d31-9e95-0406c089ef1a",
+        "location": "https://electronicsretailerfiles.blob.core.windows.net",
+        "subpath": "/bronze-data"
+      }
+    }
+  }
+]
