@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": " nb_exchange_rates_transformation"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9c5dcaa2-ee1b-ac03-4c7b-3f09172dd435"
+  }
+}
