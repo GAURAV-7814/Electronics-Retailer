@@ -65,18 +65,26 @@ display(customers_df_cleaned)
 
 # CELL ********************
 
-from pyspark.sql.functions import coalesce, col, to_date, to_timestamp
+from pyspark.sql.functions import coalesce, col, to_date, initcap, upper, trim
 
 customers_df_cleaned = customers_df_cleaned.withColumn(
     "birthday",
     coalesce(
-        to_date(to_timestamp(col("birthday"), "M/d/yyyy")),
-        to_date(to_timestamp(col("birthday"), "dd-MM-yyyy")),
-        to_date(to_timestamp(col("birthday"), "yyyy/MM/dd")),
-        to_date(to_timestamp(col("birthday"), "yyyy-MM-dd")),
-        to_date(to_timestamp(col("birthday"), "MM-dd-yyyy"))
-    )
+        to_date(col("birthday"), "M/d/yyyy"),
+        to_date(col("birthday"), "dd-MM-yyyy"))
 )
+customers_df_cleaned = customers_df_cleaned.filter(col("customerkey").isNotNull())
+
+customers_df_cleaned = customers_df_cleaned.withColumn("zip_code", trim(col("zip_code")))
+
+customers_df_cleaned = customers_df_cleaned.withColumn("name", initcap(col("name"))) 
+customers_df_cleaned = customers_df_cleaned.withColumn("city", initcap(col("city")))
+
+customers_df_cleaned = customers_df_cleaned.withColumn("state_code", upper(trim(col("state_code")))) 
+customers_df_cleaned = customers_df_cleaned.withColumn("country", upper(trim(col("country")))) 
+customers_df_cleaned = customers_df_cleaned.withColumn("continent", upper(trim(col("continent"))))
+
+customers_df_cleaned = customers_df_cleaned.dropDuplicates(["customerkey"])
 
 display(customers_df_cleaned)
 
@@ -90,14 +98,25 @@ display(customers_df_cleaned)
 # CELL ********************
 
 from pyspark.sql.types import StringType, IntegerType, DateType
-from pyspark.sql.functions import to_date,date_format
 
 # Mapping data type for each column
-target_types = {"customerkey": IntegerType(), "gender": StringType(), "name": StringType(), "city": StringType(), "state_code": StringType(), "state": StringType(), "zip_code": IntegerType(), "country": StringType(), "continent": StringType(), "birthday": DateType()}
+target_types = {"customerkey": IntegerType(), "gender": StringType(), "name": StringType(), "city": StringType(), "state_code": StringType(), "state": StringType(), "zip_code": StringType(), "country": StringType(), "continent": StringType(), "birthday": DateType()}
 
 # Apply type casting to all columns
 customers_df_cleaned = customers_df_cleaned.select([col(c).cast(target_types[c]).alias(c) for c in customers_df_cleaned.columns])
 display(customers_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+spark.sql("CREATE SCHEMA IF NOT EXISTS silver")
+customers_df_cleaned.write.mode("overwrite").format("delta").saveAsTable("silver.customers")
 
 # METADATA ********************
 

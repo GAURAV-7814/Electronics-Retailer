@@ -62,3 +62,75 @@ display(stores_df_cleaned)
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
+
+# CELL ********************
+
+from pyspark.sql.functions import coalesce, col, to_date, initcap, upper, trim
+
+# Convert Open Date (handle multiple formats)
+stores_df_cleaned = stores_df_cleaned.withColumn(
+    "open_date",
+    coalesce(
+        to_date(col("open_date"), "M/d/yyyy"),
+        to_date(col("open_date"), "dd-MM-yyyy"))
+)
+
+# Remove null keys
+stores_df_cleaned = stores_df_cleaned.filter(col("storekey").isNotNull())
+
+# Standardize text columns
+stores_df_cleaned = stores_df_cleaned.withColumn("country", upper(trim(col("country"))))
+stores_df_cleaned = stores_df_cleaned.withColumn("state", initcap(trim(col("state"))))
+
+# Remove duplicates
+stores_df_cleaned = stores_df_cleaned.dropDuplicates(["storekey"])
+
+stores_df_cleaned = stores_df_cleaned.withColumnRenamed("square_meters", "store_size")
+
+display(stores_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+from pyspark.sql.types import StringType, IntegerType, DateType
+
+# Mapping data types
+target_types = {
+    "storekey": IntegerType(),
+    "country": StringType(),
+    "state": StringType(),
+    "store_size": IntegerType(),
+    "open_date": DateType()
+}
+
+# Apply casting
+stores_df_cleaned = stores_df_cleaned.select(
+    [col(c).cast(target_types[c]).alias(c) for c in target_types.keys()]
+)
+
+display(stores_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+spark.sql("CREATE SCHEMA IF NOT EXISTS silver")
+stores_df_cleaned.write.mode("overwrite").format("delta").saveAsTable("silver.stores")
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }

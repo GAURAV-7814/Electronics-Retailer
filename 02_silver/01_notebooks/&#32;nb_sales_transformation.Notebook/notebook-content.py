@@ -62,3 +62,96 @@ display(sales_df_cleaned)
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
+
+# CELL ********************
+
+from pyspark.sql.functions import coalesce, col, to_date, upper, trim
+
+# Convert dates (handle multiple formats if needed)
+sales_df_cleaned = sales_df_cleaned.withColumn(
+    "order_date",
+    coalesce(
+        to_date(col("order_date"), "M/d/yyyy"),
+        to_date(col("order_date"), "dd-MM-yyyy"))
+)
+
+sales_df_cleaned = sales_df_cleaned.withColumn(
+    "delivery_date",
+    coalesce(
+        to_date(col("delivery_date"), "M/d/yyyy"),
+        to_date(col("delivery_date"), "dd-MM-yyyy"))
+)
+
+# Remove null keys (important for fact table)
+sales_df_cleaned = sales_df_cleaned.filter(col("order_number").isNotNull())
+sales_df_cleaned = sales_df_cleaned.filter(col("customerkey").isNotNull())
+
+# Trim and standardize currency
+sales_df_cleaned = sales_df_cleaned.withColumn(
+    "currency_code",
+    upper(trim(col("currency_code")))
+)
+
+# Remove duplicates based on business key
+sales_df_cleaned = sales_df_cleaned.dropDuplicates(["order_number"])
+
+# Remove invalid quantities
+sales_df_cleaned = sales_df_cleaned.filter(col("quantity") > 0)
+
+# Ensure delivery is after order
+sales_df_cleaned = sales_df_cleaned.filter(
+    (col("delivery_date").isNull()) | 
+    (col("delivery_date") >= col("order_date"))
+)
+
+display(sales_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+from pyspark.sql.types import StringType, IntegerType, DateType, LongType
+
+# Mapping data type for each column
+target_types = {
+    "order_number": LongType(),
+    "line_item": IntegerType(),
+    "order_date": DateType(),
+    "delivery_date": DateType(),
+    "customerkey": LongType(),
+    "storekey": IntegerType(),
+    "productkey": IntegerType(),
+    "quantity": IntegerType(),
+    "currency_code": StringType()
+}
+
+# Apply type casting
+sales_df_cleaned = sales_df_cleaned.select(
+    [col(c).cast(target_types[c]).alias(c) for c in target_types.keys()]
+)
+
+display(sales_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+spark.sql("CREATE SCHEMA IF NOT EXISTS silver")
+sales_df_cleaned.write.mode("overwrite").format("delta").saveAsTable("silver.sales")
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }

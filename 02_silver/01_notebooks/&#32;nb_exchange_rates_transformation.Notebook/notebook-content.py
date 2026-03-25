@@ -62,3 +62,64 @@ display(exchange_rates_df_cleaned)
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
+
+# CELL ********************
+
+from pyspark.sql.functions import to_date, col, upper, trim
+
+exchange_rates_df_cleaned = exchange_rates_df_cleaned.withColumn("date", to_date(col("date"), "M/d/yyyy"))
+
+exchange_rates_df_cleaned = exchange_rates_df_cleaned.withColumn("currency", upper(trim(col("currency"))))
+
+exchange_rates_df_cleaned = exchange_rates_df_cleaned.dropDuplicates(["date", "currency"])
+
+display(exchange_rates_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+from pyspark.sql.types import StringType, IntegerType, DateType, FloatType
+
+# Mapping data type for each column
+target_types = {"date": DateType(), "currency": StringType(), "exchange": FloatType()}
+
+# Apply type casting to all columns
+exchange_rates_df_cleaned = exchange_rates_df_cleaned.select([col(c).cast(target_types[c]).alias(c) for c in exchange_rates_df_cleaned.columns])
+display(exchange_rates_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+exchange_rates_df_cleaned = exchange_rates_df_cleaned.filter(col("exchange") > 0)
+display(exchange_rates_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+spark.sql("CREATE SCHEMA IF NOT EXISTS silver")
+exchange_rates_df_cleaned.write.mode("overwrite").format("delta").saveAsTable("silver.exchange_rates")
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }

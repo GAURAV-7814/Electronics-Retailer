@@ -62,3 +62,96 @@ display(products_df_cleaned)
 # META   "language": "python",
 # META   "language_group": "synapse_pyspark"
 # META }
+
+# CELL ********************
+
+from pyspark.sql.functions import col, trim, upper, initcap
+
+# Remove null keys
+products_df_cleaned = products_df_cleaned.filter(col("productkey").isNotNull())
+
+# Standardize text columns
+products_df_cleaned = products_df_cleaned.withColumn("product_name", initcap(trim(col("product_name"))))
+products_df_cleaned = products_df_cleaned.withColumn("brand", upper(trim(col("brand"))))
+products_df_cleaned = products_df_cleaned.withColumn("color", initcap(trim(col("color"))))
+products_df_cleaned = products_df_cleaned.withColumn("subcategory", initcap(trim(col("subcategory"))))
+products_df_cleaned = products_df_cleaned.withColumn("category", initcap(trim(col("category"))))
+
+# Remove duplicates
+products_df_cleaned = products_df_cleaned.dropDuplicates(["productkey"])
+
+display(products_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+from pyspark.sql.functions import regexp_replace
+
+products_df_cleaned = products_df_cleaned.withColumn(
+    "unit_cost_usd",
+    regexp_replace(col("unit_cost_usd"), "[$,]", "")
+)
+
+products_df_cleaned = products_df_cleaned.withColumn(
+    "unit_price_usd",
+    regexp_replace(col("unit_price_usd"), "[$,]", "")
+)
+
+display(products_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+from pyspark.sql.types import StringType, IntegerType, DoubleType
+
+# Mapping data types
+target_types = {
+    "productkey": IntegerType(),
+    "product_name": StringType(),
+    "brand": StringType(),
+    "color": StringType(),
+    "unit_cost_usd": DoubleType(),
+    "unit_price_usd": DoubleType(),
+    "subcategorykey": IntegerType(),
+    "subcategory": StringType(),
+    "categorykey": IntegerType(),
+    "category": StringType()
+}
+
+# Apply casting
+products_df_cleaned = products_df_cleaned.select(
+    [col(c).cast(target_types[c]).alias(c) for c in target_types.keys()]
+)
+
+display(products_df_cleaned)
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
+
+# CELL ********************
+
+spark.sql("CREATE SCHEMA IF NOT EXISTS silver")
+products_df_cleaned.write.mode("overwrite").format("delta").saveAsTable("silver.products")
+
+# METADATA ********************
+
+# META {
+# META   "language": "python",
+# META   "language_group": "synapse_pyspark"
+# META }
