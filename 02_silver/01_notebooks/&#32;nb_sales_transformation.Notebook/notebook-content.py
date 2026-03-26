@@ -65,7 +65,7 @@ display(sales_df_cleaned)
 
 # CELL ********************
 
-from pyspark.sql.functions import coalesce, col, to_date, upper, trim
+from pyspark.sql.functions import coalesce, col, to_date, upper, trim, when
 
 # Convert dates (handle multiple formats if needed)
 sales_df_cleaned = sales_df_cleaned.withColumn(
@@ -102,6 +102,13 @@ sales_df_cleaned = sales_df_cleaned.filter(col("quantity") > 0)
 sales_df_cleaned = sales_df_cleaned.filter(
     (col("delivery_date").isNull()) | 
     (col("delivery_date") >= col("order_date"))
+)
+
+# setting delivering date as order date for those customers who buy the products from offline stores
+sales_df_cleaned = sales_df_cleaned.withColumn(
+    "delivery_date",
+    when(col("delivery_date").isNull(), col("order_date"))
+    .otherwise(col("delivery_date"))
 )
 
 display(sales_df_cleaned)
