@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Notebook",
+    "displayName": "nb_key_performance_indicator"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "0b4a6038-4688-bf9e-4a9f-c70a6b82bf5a"
+  }
+}
