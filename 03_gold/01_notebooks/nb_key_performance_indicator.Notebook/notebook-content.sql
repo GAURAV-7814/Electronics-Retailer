@@ -276,3 +276,43 @@ FROM totals;
 -- META   "language": "sql",
 -- META   "language_group": "sqldatawarehouse"
 -- META }
+
+-- CELL ********************
+
+SELECT 
+    YEAR(f.order_date) AS year,
+    MONTH(f.order_date) AS month,
+    c.continent,
+    s.country,
+    p.category,
+    SUM(f.revenue_usd) AS total_revenue,
+    SUM(f.quantity) AS total_quantity,
+    AVG(CAST(DATEDIFF(DAY,order_date,delivery_date) as float)) AS avg_delivery_days
+
+INTO dwh_business.facts.sales_cube
+
+FROM dwh_business.facts.fact_sales f
+
+JOIN dwh_business.dimensions.dim_customer c
+    ON f.customerkey = c.customerkey
+
+JOIN dwh_business.dimensions.dim_product p
+    ON f.productkey = p.productkey
+
+JOIN dwh_business.dimensions.dim_store s
+    ON f.storekey = s.storekey
+
+GROUP BY CUBE (
+    YEAR(f.order_date),
+    MONTH(f.order_date),
+    c.continent,
+    s.country,
+    p.category
+);
+
+-- METADATA ********************
+
+-- META {
+-- META   "language": "sql",
+-- META   "language_group": "sqldatawarehouse"
+-- META }
