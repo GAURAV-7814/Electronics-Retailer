@@ -72,7 +72,7 @@ KPIs / Analytics
 
 ## 🧩 3. Data Modeling
 
-### ⭐ Fact Table: `fact_sales`
+### ⭐ Fact Table: `fact_sales` (and Data Cube)
 - order_number  
 - line_item  
 - order_date  
@@ -86,6 +86,17 @@ KPIs / Analytics
 - exchange  
 - revenue_usd  
 - channel  
+
+Additionally, a **sales data cube** is created for multi-dimensional analytics using the `CUBE` operator, aggregating by:
+- Year & Month  
+- Customer Continent  
+- Store Country  
+- Product Category  
+
+Measures calculated in the cube:
+- Total Revenue (`SUM(revenue_usd)`)  
+- Total Quantity (`SUM(quantity)`)  
+- Average Delivery Days (`AVG(DATEDIFF(DAY, order_date, delivery_date))`) 
 
 ---
 
@@ -105,6 +116,9 @@ KPIs / Analytics
 ## 🔄 4. Data Transformation
 
 ### Key Transformations:
+- **Data Cube Creation:**  
+  Built a multi-dimensional sales cube using SQL `CUBE` operator to support aggregation by time, geography, and product category.
+
 - Date conversion:
 ```python
 to_date(order_date)
@@ -141,6 +155,8 @@ The following KPIs were implemented:
 8. Revenue Leaders  
 9. Customer Profile  
 10. Customer Loyalty  
+
+- All KPIs (Monthly Revenue, Peak Month, Holiday Drivers, etc.) can be calculated efficiently from the pre-aggregated **sales_cube**.
 
 ---
 
