@@ -23,10 +23,12 @@
 -- META   }
 -- META }
 
+-- MARKDOWN ********************
+
+-- ### **Checking if dimnesion and fact schema is already present**
+
 -- CELL ********************
 
--- Welcome to your new notebook
--- Type here in the cell editor to add code!
 USE [dwh_business]
 GO 
 
@@ -49,6 +51,10 @@ GO
 -- META   "language": "sql",
 -- META   "language_group": "sqldatawarehouse"
 -- META }
+
+-- MARKDOWN ********************
+
+-- ### **Creating dim_customer table**
 
 -- CELL ********************
 
@@ -91,6 +97,10 @@ SELECT * FROM customers;
 -- META   "language_group": "sqldatawarehouse"
 -- META }
 
+-- MARKDOWN ********************
+
+-- ### **Creating dim_product table**
+
 -- CELL ********************
 
 IF OBJECT_ID('dwh_business.dimensions.dim_product', 'U') IS NULL
@@ -132,6 +142,10 @@ SELECT * FROM products;
 -- META   "language_group": "sqldatawarehouse"
 -- META }
 
+-- MARKDOWN ********************
+
+-- ### **Creating dim_store table**
+
 -- CELL ********************
 
 IF OBJECT_ID('dwh_business.dimensions.dim_store', 'U') IS NULL
@@ -166,6 +180,10 @@ SELECT * FROM stores;
 -- META   "language": "sql",
 -- META   "language_group": "sqldatawarehouse"
 -- META }
+
+-- MARKDOWN ********************
+
+-- ### **Creating fact_sales table**
 
 -- CELL ********************
 
@@ -223,6 +241,74 @@ WITH sales AS
 )
 INSERT INTO dwh_business.facts.fact_sales
 SELECT * FROM sales;
+
+-- METADATA ********************
+
+-- META {
+-- META   "language": "sql",
+-- META   "language_group": "sqldatawarehouse"
+-- META }
+
+-- MARKDOWN ********************
+
+-- ### **Creating sales_cube table**
+
+-- CELL ********************
+
+IF OBJECT_ID('dwh_business.facts.sales_cube', 'U') IS NULL
+BEGIN
+    CREATE TABLE dwh_business.facts.sales_cube (
+        year INT,
+        month INT,
+        continent VARCHAR(50),
+        country VARCHAR(100),
+        category VARCHAR(100),
+        total_revenue FLOAT,
+        total_quantity INT,
+        avg_delivery_days FLOAT
+    );
+END;
+
+TRUNCATE TABLE dwh_business.facts.sales_cube;
+
+INSERT INTO dwh_business.facts.sales_cube(
+        year,
+        month,
+        continent,
+        country,
+        category,
+        total_revenue,
+        total_quantity,
+        avg_delivery_days 
+)
+SELECT 
+    YEAR(f.order_date) AS year,
+    MONTH(f.order_date) AS month,
+    c.continent,
+    s.country,
+    p.category,
+    SUM(f.revenue_usd) AS total_revenue,
+    SUM(f.quantity) AS total_quantity,
+    AVG(CAST(DATEDIFF(DAY,order_date,delivery_date) as float)) AS avg_delivery_days
+
+FROM dwh_business.facts.fact_sales f
+
+JOIN dwh_business.dimensions.dim_customer c
+    ON f.customerkey = c.customerkey
+
+JOIN dwh_business.dimensions.dim_product p
+    ON f.productkey = p.productkey
+
+JOIN dwh_business.dimensions.dim_store s
+    ON f.storekey = s.storekey
+
+GROUP BY CUBE (
+    YEAR(f.order_date),
+    MONTH(f.order_date),
+    c.continent,
+    s.country,
+    p.category
+);
 
 -- METADATA ********************
 

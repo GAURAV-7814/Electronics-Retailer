@@ -22,6 +22,7 @@
 
 # CELL ********************
 
+
 # Welcome to your new notebook
 # Type here in the cell editor to add code!
 
@@ -67,7 +68,7 @@ display(stores_df_cleaned)
 
 from pyspark.sql.functions import coalesce, col, to_date, initcap, upper, trim
 
-# Convert Open Date (handle multiple formats)
+# Convert Dates
 stores_df_cleaned = stores_df_cleaned.withColumn(
     "open_date",
     coalesce(
@@ -78,13 +79,14 @@ stores_df_cleaned = stores_df_cleaned.withColumn(
 # Remove null keys
 stores_df_cleaned = stores_df_cleaned.filter(col("storekey").isNotNull())
 
-# Standardize text columns
+# Trim
 stores_df_cleaned = stores_df_cleaned.withColumn("country", upper(trim(col("country"))))
 stores_df_cleaned = stores_df_cleaned.withColumn("state", initcap(trim(col("state"))))
 
 # Remove duplicates
 stores_df_cleaned = stores_df_cleaned.dropDuplicates(["storekey"])
 
+# renaming column name
 stores_df_cleaned = stores_df_cleaned.withColumnRenamed("square_meters", "store_size")
 
 display(stores_df_cleaned)
@@ -125,6 +127,7 @@ display(stores_df_cleaned)
 
 # CELL ********************
 
+# Saving the Stores delta table in the Silver Lakehouse 
 spark.sql("CREATE SCHEMA IF NOT EXISTS silver")
 stores_df_cleaned.write.mode("overwrite").format("delta").saveAsTable("silver.stores")
 

@@ -38,7 +38,7 @@ spark = SparkSession.builder.appName('Cleaning Exchange Rates Data').getOrCreate
 
 # CELL ********************
 
-# Load the Customers delta table to perform the transformations
+# Load the Exchange Rates delta table to perform the transformations
 exchange_rates_df = spark.read.format("delta").load("abfss://94c389e5-260d-4d3d-9318-cb2523e591ed@onelake.dfs.fabric.microsoft.com/47f689a1-802c-416c-830e-99fe14e87ce8/Tables/raw/Exchange_Rates")
 display(exchange_rates_df)
 
@@ -67,10 +67,13 @@ display(exchange_rates_df_cleaned)
 
 from pyspark.sql.functions import to_date, col, upper, trim
 
+# Convert Dates
 exchange_rates_df_cleaned = exchange_rates_df_cleaned.withColumn("date", to_date(col("date"), "M/d/yyyy"))
 
+# upper, trim
 exchange_rates_df_cleaned = exchange_rates_df_cleaned.withColumn("currency", upper(trim(col("currency"))))
 
+# Remove duplicates
 exchange_rates_df_cleaned = exchange_rates_df_cleaned.dropDuplicates(["date", "currency"])
 
 display(exchange_rates_df_cleaned)
@@ -86,10 +89,10 @@ display(exchange_rates_df_cleaned)
 
 from pyspark.sql.types import StringType, IntegerType, DateType, FloatType
 
-# Mapping data type for each column
+# Mapping data type
 target_types = {"date": DateType(), "currency": StringType(), "exchange": FloatType()}
 
-# Apply type casting to all columns
+# Apply casting
 exchange_rates_df_cleaned = exchange_rates_df_cleaned.select([col(c).cast(target_types[c]).alias(c) for c in exchange_rates_df_cleaned.columns])
 display(exchange_rates_df_cleaned)
 
@@ -102,6 +105,7 @@ display(exchange_rates_df_cleaned)
 
 # CELL ********************
 
+# Conversion rate cannot be 0
 exchange_rates_df_cleaned = exchange_rates_df_cleaned.filter(col("exchange") > 0)
 display(exchange_rates_df_cleaned)
 
@@ -114,6 +118,7 @@ display(exchange_rates_df_cleaned)
 
 # CELL ********************
 
+# Saving the Exchange Rates delta table in the Silver Lakehouse 
 spark.sql("CREATE SCHEMA IF NOT EXISTS silver")
 exchange_rates_df_cleaned.write.mode("overwrite").format("delta").saveAsTable("silver.exchange_rates")
 

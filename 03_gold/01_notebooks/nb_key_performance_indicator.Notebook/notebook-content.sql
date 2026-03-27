@@ -23,6 +23,11 @@
 -- META   }
 -- META }
 
+-- MARKDOWN ********************
+
+-- ## **KPI-1: Monthly Revenue Trend**
+-- #### Merge Sales, Products, Exchange Rates. Calculate total revenue USD by month (2024).
+
 -- CELL ********************
 
 SELECT 
@@ -42,6 +47,11 @@ ORDER BY month;
 -- META   "language": "sql",
 -- META   "language_group": "sqldatawarehouse"
 -- META }
+
+-- MARKDOWN ********************
+
+-- <u></u>## **KPI-2: Peak Month Analysis**
+-- #### From KPI-1, identify top 3 revenue months. Calculate % of annual total.
 
 -- CELL ********************
 
@@ -72,6 +82,11 @@ ORDER BY m.revenue DESC;
 -- META   "language": "sql",
 -- META   "language_group": "sqldatawarehouse"
 -- META }
+
+-- MARKDOWN ********************
+
+-- ## **KPI-3: Holiday Drivers**
+-- #### For KPI-2 peak months, show top 3 product categories driving revenue.
 
 -- CELL ********************
 
@@ -116,6 +131,11 @@ ORDER BY peak_month_revenue DESC;
 -- META   "language_group": "sqldatawarehouse"
 -- META }
 
+-- MARKDOWN ********************
+
+-- ## **KPI-4: Delivery Performance**
+-- #### Calculate overall avg delivery time across all orders.
+
 -- CELL ********************
 
 SELECT 
@@ -129,6 +149,11 @@ FROM dwh_business.facts.fact_sales f;
 -- META   "language": "sql",
 -- META   "language_group": "sqldatawarehouse"
 -- META }
+
+-- MARKDOWN ********************
+
+-- ## **KPI-5: Country Delivery Issues**
+-- #### Avg delivery time by store country. Show slowest 5 countries.
 
 -- CELL ********************
 
@@ -149,6 +174,11 @@ ORDER BY avg_days DESC;
 -- META   "language_group": "sqldatawarehouse"
 -- META }
 
+-- MARKDOWN ********************
+
+-- ## **KPI-6: Channel Performance**
+-- #### AOV (revenue/orders) by Online vs In-Store across continents (Online = StoreKey.isna()).
+
 -- CELL ********************
 
 SELECT 
@@ -168,6 +198,11 @@ GROUP BY c.continent;
 -- META   "language": "sql",
 -- META   "language_group": "sqldatawarehouse"
 -- META }
+
+-- MARKDOWN ********************
+
+-- ## **KPI-7: Volume Leaders**
+-- #### Top 5 product categories by total units sold.
 
 -- CELL ********************
 
@@ -195,6 +230,11 @@ ORDER BY units_sold DESC;
 -- META   "language_group": "sqldatawarehouse"
 -- META }
 
+-- MARKDOWN ********************
+
+-- ## **KPI-8: Revenue Leaders**
+-- #### Top 5 product categories by total revenue USD.
+
 -- CELL ********************
 
 WITH total_revenue AS 
@@ -221,6 +261,11 @@ ORDER BY revenue_usd DESC;
 -- META   "language_group": "sqldatawarehouse"
 -- META }
 
+-- MARKDOWN ********************
+
+-- ## **KPI-9: Customer Profile**
+-- #### Customer count and spending by Continent × Gender.
+
 -- CELL ********************
 
 SELECT 
@@ -240,6 +285,11 @@ GROUP BY c.continent, c.gender;
 -- META   "language": "sql",
 -- META   "language_group": "sqldatawarehouse"
 -- META }
+
+-- MARKDOWN ********************
+
+-- ## **KPI-10: Customer Loyalty**
+-- #### Repeat customer rate (% with 2+ orders) by continent.
 
 -- CELL ********************
 
@@ -269,46 +319,6 @@ SELECT
     unique_customers,
     repeat_customers
 FROM totals;
-
--- METADATA ********************
-
--- META {
--- META   "language": "sql",
--- META   "language_group": "sqldatawarehouse"
--- META }
-
--- CELL ********************
-
-SELECT 
-    YEAR(f.order_date) AS year,
-    MONTH(f.order_date) AS month,
-    c.continent,
-    s.country,
-    p.category,
-    SUM(f.revenue_usd) AS total_revenue,
-    SUM(f.quantity) AS total_quantity,
-    AVG(CAST(DATEDIFF(DAY,order_date,delivery_date) as float)) AS avg_delivery_days
-
-INTO dwh_business.facts.sales_cube
-
-FROM dwh_business.facts.fact_sales f
-
-JOIN dwh_business.dimensions.dim_customer c
-    ON f.customerkey = c.customerkey
-
-JOIN dwh_business.dimensions.dim_product p
-    ON f.productkey = p.productkey
-
-JOIN dwh_business.dimensions.dim_store s
-    ON f.storekey = s.storekey
-
-GROUP BY CUBE (
-    YEAR(f.order_date),
-    MONTH(f.order_date),
-    c.continent,
-    s.country,
-    p.category
-);
 
 -- METADATA ********************
 

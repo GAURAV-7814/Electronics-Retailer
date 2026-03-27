@@ -38,7 +38,7 @@ spark = SparkSession.builder.appName('Cleaning Products Data').getOrCreate()
 
 # CELL ********************
 
-# Load the Customers delta table to perform the transformations
+# Load the Products delta table to perform the transformations
 products_df = spark.read.format("delta").load("abfss://94c389e5-260d-4d3d-9318-cb2523e591ed@onelake.dfs.fabric.microsoft.com/47f689a1-802c-416c-830e-99fe14e87ce8/Tables/raw/Products")
 display(products_df)
 
@@ -70,7 +70,7 @@ from pyspark.sql.functions import col, trim, upper, initcap
 # Remove null keys
 products_df_cleaned = products_df_cleaned.filter(col("productkey").isNotNull())
 
-# Standardize text columns
+# trim, upper, initcap
 products_df_cleaned = products_df_cleaned.withColumn("product_name", initcap(trim(col("product_name"))))
 products_df_cleaned = products_df_cleaned.withColumn("brand", upper(trim(col("brand"))))
 products_df_cleaned = products_df_cleaned.withColumn("color", initcap(trim(col("color"))))
@@ -93,6 +93,7 @@ display(products_df_cleaned)
 
 from pyspark.sql.functions import regexp_replace
 
+# Remove $ symbol from the price factors
 products_df_cleaned = products_df_cleaned.withColumn(
     "unit_cost_usd",
     regexp_replace(col("unit_cost_usd"), "[$,]", "")
@@ -146,6 +147,7 @@ display(products_df_cleaned)
 
 # CELL ********************
 
+# Saving the Products delta table in the Silver Lakehouse 
 spark.sql("CREATE SCHEMA IF NOT EXISTS silver")
 products_df_cleaned.write.mode("overwrite").format("delta").saveAsTable("silver.products")
 

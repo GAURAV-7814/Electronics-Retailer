@@ -38,7 +38,7 @@ spark = SparkSession.builder.appName('Cleaning Sales Data').getOrCreate()
 
 # CELL ********************
 
-# Load the Customers delta table to perform the transformations
+# Load the Sales delta table to perform the transformations
 sales_df = spark.read.format("delta").load("abfss://94c389e5-260d-4d3d-9318-cb2523e591ed@onelake.dfs.fabric.microsoft.com/47f689a1-802c-416c-830e-99fe14e87ce8/Tables/raw/Sales")
 display(sales_df)
 
@@ -67,7 +67,7 @@ display(sales_df_cleaned)
 
 from pyspark.sql.functions import coalesce, col, to_date, upper, trim, when
 
-# Convert dates (handle multiple formats if needed)
+# Convert dates
 sales_df_cleaned = sales_df_cleaned.withColumn(
     "order_date",
     coalesce(
@@ -82,17 +82,17 @@ sales_df_cleaned = sales_df_cleaned.withColumn(
         to_date(col("delivery_date"), "dd-MM-yyyy"))
 )
 
-# Remove null keys (important for fact table)
+# Remove null keys
 sales_df_cleaned = sales_df_cleaned.filter(col("order_number").isNotNull())
 sales_df_cleaned = sales_df_cleaned.filter(col("customerkey").isNotNull())
 
-# Trim and standardize currency
+# Trim
 sales_df_cleaned = sales_df_cleaned.withColumn(
     "currency_code",
     upper(trim(col("currency_code")))
 )
 
-# Remove duplicates based on business key
+# Remove duplicates
 sales_df_cleaned = sales_df_cleaned.dropDuplicates(["order_number"])
 
 # Remove invalid quantities
@@ -124,7 +124,7 @@ display(sales_df_cleaned)
 
 from pyspark.sql.types import StringType, IntegerType, DateType, LongType
 
-# Mapping data type for each column
+# Mapping data type
 target_types = {
     "order_number": LongType(),
     "line_item": IntegerType(),
@@ -153,6 +153,7 @@ display(sales_df_cleaned)
 
 # CELL ********************
 
+# Saving the Sales delta table in the Silver Lakehouse 
 spark.sql("CREATE SCHEMA IF NOT EXISTS silver")
 sales_df_cleaned.write.mode("overwrite").format("delta").saveAsTable("silver.sales")
 
