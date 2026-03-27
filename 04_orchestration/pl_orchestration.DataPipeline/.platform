@@ -1,0 +1,12 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "DataPipeline",
+    "displayName": "pl_orchestration",
+    "description": ""
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "b64f3cb5-2bc7-aedd-4031-c3d95e25f13c"
+  }
+}
