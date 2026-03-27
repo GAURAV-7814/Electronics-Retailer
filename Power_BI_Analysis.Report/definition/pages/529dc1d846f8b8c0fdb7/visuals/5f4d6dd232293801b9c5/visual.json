@@ -3,10 +3,10 @@
   "name": "5f4d6dd232293801b9c5",
   "position": {
     "x": 0,
-    "y": 89.824561403508767,
+    "y": 0,
     "z": 1,
-    "height": 254.1626794258373,
-    "width": 764.52950558213718,
+    "height": 432.79106858054223,
+    "width": 621.62679425837314,
     "tabOrder": 1
   },
   "visual": {
@@ -70,7 +70,7 @@
                     "Entity": "dim_product"
                   }
                 },
-                "Property": "product_name"
+                "Property": "unit_cost_usd"
               }
             },
             "direction": "Ascending"
