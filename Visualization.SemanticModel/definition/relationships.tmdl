@@ -1,0 +1,12 @@
+relationship d3882872-9b73-e0c3-3c63-a6d71ee0cad8
+	fromColumn: fact_sales.customerkey
+	toColumn: dim_customer.customerkey
+
+relationship e7bea126-c3ab-b283-c02a-c0b3fb30a797
+	fromColumn: fact_sales.productkey
+	toColumn: dim_product.productkey
+
+relationship 5449d1eb-52f9-dbe8-1911-fd5866848e04
+	fromColumn: fact_sales.storekey
+	toColumn: dim_store.storekey
+

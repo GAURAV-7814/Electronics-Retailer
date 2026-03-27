@@ -1,0 +1,142 @@
+table fact_sales
+	lineageTag: 7dc0a41e-31e6-419a-93cf-9205a0640dbf
+	sourceLineageTag: [facts].[fact_sales]
+
+	column order_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 467dfae5-3771-4fd1-91cb-d42f75510e75
+		sourceLineageTag: order_number
+		summarizeBy: sum
+		sourceColumn: order_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column line_item
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f470e39-5367-453e-bbd7-e6b8eea1acd8
+		sourceLineageTag: line_item
+		summarizeBy: sum
+		sourceColumn: line_item
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ad19018b-c2ca-4613-b977-3a10ed1e916d
+		sourceLineageTag: order_date
+		summarizeBy: none
+		sourceColumn: order_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_date
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 224d539a-bdb8-4d3d-8bb8-ae0e866c4647
+		sourceLineageTag: delivery_date
+		summarizeBy: none
+		sourceColumn: delivery_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column customerkey
+		dataType: int64
+		formatString: 0
+		lineageTag: 4dc89497-d38a-4d4e-8bc0-307cd2139862
+		sourceLineageTag: customerkey
+		summarizeBy: none
+		sourceColumn: customerkey
+
+		annotation SummarizationSetBy = Automatic
+
+	column productkey
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a474a8d-da37-4ada-8d2e-8bf1be800fba
+		sourceLineageTag: productkey
+		summarizeBy: none
+		sourceColumn: productkey
+
+		annotation SummarizationSetBy = Automatic
+
+	column storekey
+		dataType: int64
+		formatString: 0
+		lineageTag: 703a6969-2358-4ccf-bc98-2d95f21fe1e2
+		sourceLineageTag: storekey
+		summarizeBy: none
+		sourceColumn: storekey
+
+		annotation SummarizationSetBy = Automatic
+
+	column quantity
+		dataType: int64
+		formatString: 0
+		lineageTag: 9fa16786-8425-47c7-bbc6-a8ef7e8a4437
+		sourceLineageTag: quantity
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency_code
+		dataType: string
+		lineageTag: 1b514fe2-4da7-4a9a-b838-5df8e6ce944d
+		sourceLineageTag: currency_code
+		summarizeBy: none
+		sourceColumn: currency_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_price_usd
+		dataType: double
+		lineageTag: e30919b1-a5d1-48c7-8aa2-1b07bd06234a
+		sourceLineageTag: unit_price_usd
+		summarizeBy: sum
+		sourceColumn: unit_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column exchange
+		dataType: double
+		lineageTag: c845288f-d692-49dc-ac02-02147ffe22a3
+		sourceLineageTag: exchange
+		summarizeBy: sum
+		sourceColumn: exchange
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column revenue_usd
+		dataType: double
+		lineageTag: 4172808c-ba48-4429-8743-c02409b4ddcb
+		sourceLineageTag: revenue_usd
+		summarizeBy: sum
+		sourceColumn: revenue_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column channel
+		dataType: string
+		lineageTag: 240a2bbb-7e30-49fd-a271-4edb37ddf0b9
+		sourceLineageTag: channel
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_sales = entity
+		mode: directLake
+		source
+			entityName: fact_sales
+			schemaName: facts
+			expressionSource: 'DirectLake - dwh_business'
+
